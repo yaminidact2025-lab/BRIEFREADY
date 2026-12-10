@@ -1,0 +1,5 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f7f9; color: #1c2430; }
+mark.ev { padding: 0 2px; border-radius: 3px; cursor: pointer; }
+mark.ev.CONFIRMED { background: #bbf7d0; } mark.ev.UNCLEAR { background: #fde68a; }
+mark.ev.sel { outline: 2px solid #1c2430; }
