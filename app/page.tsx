@@ -86,6 +86,11 @@ export default function Studio() {
     </section>
 
     {result && score && <>
+      <section className="rounded-xl border bg-white p-4 shadow-sm">
+        <label htmlFor="reply" className="mb-1 block text-sm font-medium">Add client reply</label>
+        <textarea id="reply" className="h-20 w-full rounded border p-2 text-sm" placeholder="Paste the client's answer here" value={reply} onChange={(e) => setReply(e.target.value)} />
+        <button disabled={!reply.trim() || busy} onClick={addReply} className="mt-2 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40">{busy ? "Analyzing" : "Add reply and re-analyze"}</button>
+      </section>
       <section className="grid gap-4 md:grid-cols-[auto_1fr]">
         <div className="flex items-center gap-4 rounded-xl border bg-white p-4 shadow-sm">
           <Gauge score={score.score} />
