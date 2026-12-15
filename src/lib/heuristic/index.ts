@@ -12,7 +12,7 @@ function make(category: Category, status: Status, h: Hit | null, reason: string,
 
 const ACCEPT = /\b(?:acceptance criteria|definition of done|done when|must pass|sign[- ]?off|approved when|success (?:means|metric)s?)\b[^.!?\n]*/i;
 const CONTENT = /\b(?:(?:i|we|client|you)(?:'ll| will| can)? (?:provide|supply|send|write)|content (?:is |will be )?provided|copy (?:is |will be )?provided|you(?:'ll| will) write|copywriting|attached (?:assets|files|content))\b[^.!?\n]*/i;
-const TECH = /\b(?:react|next\.?js|vue|angular|wordpress|shopify|webflow|wix|squarespace|flutter|swift|kotlin|ios|android|aws|vercel|firebase|node(?:\.js)?|django|laravel|python|typescript|postgres|mysql|hosting|hosted on)\b/i;
+const TECH = /\b(?:stripe|react|next\.?js|vue|angular|wordpress|shopify|webflow|wix|squarespace|flutter|swift|kotlin|ios|android|aws|vercel|firebase|node(?:\.js)?|django|laravel|python|typescript|postgres|mysql|hosting|hosted on)\b/i;
 
 export function runHeuristic(source: string): ExtractedRequirement[] {
   n = 0;

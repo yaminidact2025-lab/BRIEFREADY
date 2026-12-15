@@ -1,0 +1,34 @@
+[
+  {
+    "message": "Need an app like Uber. Make it pop. Need it by Friday. Budget is around 5k.",
+    "expected": { "budget": "CONFIRMED", "timeline": "UNCLEAR", "acceptanceCriteria": "MISSING" }
+  },
+  {
+    "message": "Website for my bakery, 5 pages, deadline 15 January, budget 800 dollars.",
+    "expected": { "timeline": "CONFIRMED", "budget": "CONFIRMED" }
+  },
+  {
+    "message": "Hi, can you make a landing page for my yoga studio? Need it done by 20 March. Budget 300 pounds. I will send you all the photos and text myself.",
+    "expected": { "timeline": "CONFIRMED", "budget": "CONFIRMED", "contentOwnership": "CONFIRMED" }
+  },
+  {
+    "message": "Need a food delivery app, similar to Swiggy. Should be quick and user-friendly. Let's talk about the budget later.",
+    "expected": { "deliverables": "UNCLEAR", "budget": "UNCLEAR", "timeline": "MISSING" }
+  },
+  {
+    "message": "Can you fix the login bug on our website? Should be done this week. Budget 150 dollars.",
+    "expected": { "budget": "CONFIRMED", "timeline": "UNCLEAR" }
+  },
+  {
+    "message": "hey!! need logo + business card design 🙏 would love it by end of month, budget ~200 aed",
+    "expected": { "budget": "CONFIRMED", "timeline": "UNCLEAR", "contentOwnership": "MISSING" }
+  },
+  {
+    "message": "We need a dashboard with charts, login, and Excel export. Our team of 12 will use it. React is fine. Deadline 1 May 2027. Budget 4000 euro. We will provide the data.",
+    "expected": { "timeline": "CONFIRMED", "budget": "CONFIRMED", "contentOwnership": "CONFIRMED", "techStack": "CONFIRMED" }
+  },
+  {
+    "message": "Build me an online store with about 50 products that takes card payments through Stripe. Checkout must work end to end before we launch. Launch by 30 June 2027. Budget 6000 usd.",
+    "expected": { "budget": "CONFIRMED", "timeline": "CONFIRMED", "techStack": "CONFIRMED", "acceptanceCriteria": "CONFIRMED" }
+  }
+]

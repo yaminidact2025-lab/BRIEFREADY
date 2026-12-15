@@ -15,8 +15,8 @@ const word = (list: string[]) => `\\b(?:${[...list].sort((a, b) => b.length - a.
 
 const RULES: { category: MatchType; matchType: "regex" | "lexicon"; re: RegExp }[] = [
   { category: "date", matchType: "regex", re: new RegExp(`\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}\\b|\\b${MONTH}\\.? \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH}(?:,? \\d{4})?\\b`, "gi") },
-  { category: "relative_deadline", matchType: "regex", re: new RegExp(`\\b(?:by |before |until |on )?(?:next |this )?${DAY}\\b|\\b(?:asap|tomorrow|tonight|today|end of (?:the )?(?:day|week|month|quarter)|next (?:week|month)|in \\d+ (?:days?|weeks?|months?)|within \\d+ (?:days?|weeks?|months?)|urgent(?:ly)?)\\b`, "gi") },
-  { category: "budget", matchType: "regex", re: /(?:\b(?:around|about|approx(?:imately)?\.?|roughly|under|up to|max(?:imum)?)\s+|~)?(?:[$€£₹]\s?\d[\d,]*(?:\.\d+)?\s?[kKmM]?\b|\b\d[\d,]*(?:\.\d+)?\s?[kK]\b|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|eur|gbp|inr|dollars|euros|rupees)\b)/gi },
+  { category: "relative_deadline", matchType: "regex", re: new RegExp(`\\b(?:by |before |until |on )?(?:next |this )?${DAY}\\b|\\b(?:asap|tomorrow|tonight|today|end of (?:the )?(?:day|week|month|quarter)|(?:this|next) (?:week|month)|in \\d+ (?:days?|weeks?|months?)|within \\d+ (?:days?|weeks?|months?)|urgent(?:ly)?)\\b`, "gi") },
+  { category: "budget", matchType: "regex", re: /(?:\b(?:around|about|approx(?:imately)?\.?|roughly|under|up to|max(?:imum)?)\s+|~)?(?:[$€£₹]\s?\d[\d,]*(?:\.\d+)?\s?[kKmM]?\b|\b\d[\d,]*(?:\.\d+)?\s?[kK]\b|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|eur|euro|euros|gbp|pound|pounds|inr|aed|dollars?|rupees?)\b)/gi },
   { category: "url", matchType: "regex", re: /\bhttps?:\/\/[^\s<>"')]+|\bwww\.[^\s<>"')]+/gi },
   { category: "file_reference", matchType: "regex", re: /\b[\w-]+\.(?:pdf|docx?|xlsx?|pptx?|fig|figma|psd|ai|sketch|zip|png|jpe?g|svg|csv|json)\b/gi },
   { category: "page_count", matchType: "regex", re: /\b\d+\s*(?:-\s*)?pages?\b/gi },

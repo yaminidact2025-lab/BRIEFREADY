@@ -1,0 +1,22 @@
+[
+  {
+    "message": "Hi, we need a booking website for our salon. Can you start next month? We're thinking around 1500 pounds.",
+    "expected": { "budget": "CONFIRMED", "timeline": "UNCLEAR" }
+  },
+  {
+    "message": "need a fix for our checkout page asap. budget 300 usd",
+    "expected": { "budget": "CONFIRMED", "timeline": "UNCLEAR" }
+  },
+  {
+    "message": "Hey, can you build a mobile app for my gym? Deadline is 10 June 2027. We'll provide the logo and all the content. Budget is flexible, let's discuss.",
+    "expected": { "budget": "UNCLEAR", "timeline": "CONFIRMED", "contentOwnership": "CONFIRMED" }
+  },
+  {
+    "message": "Need a WordPress site for a consulting firm. It must be mobile friendly and work on all phones before we go live. Budget 2500 usd, deadline 1 August 2027.",
+    "expected": { "budget": "CONFIRMED", "timeline": "CONFIRMED", "techStack": "CONFIRMED", "acceptanceCriteria": "CONFIRMED" }
+  },
+  {
+    "message": "make me a logo, something cool. no idea on budget yet, will get back to you on dates",
+    "expected": { "deliverables": "UNCLEAR", "budget": "UNCLEAR", "timeline": "MISSING" }
+  }
+]
