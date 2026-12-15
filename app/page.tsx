@@ -9,7 +9,8 @@ import { composeMessage } from "@/lib/questions";
 import { parseAiRequirements } from "@/lib/ai";
 import { PRIVACY_COPY } from "@/lib/privacy";
 
-const BADGE = { CONFIRMED: "bg-emerald-200 text-emerald-900", UNCLEAR: "bg-yellow-200 text-yellow-900", MISSING: "bg-rose-200 text-rose-900" } as const;
+const BADGE = { CONFIRMED: "bg-green-100 text-green-800", UNCLEAR: "bg-amber-100 text-amber-800", MISSING: "bg-red-100 text-red-800" } as const;
+
 function Gauge({ score }: { score: number }) {
   const color = score >= 75 ? "#16a34a" : score >= 40 ? "#d97706" : "#dc2626"; const c = 2 * Math.PI * 40;
   return <svg viewBox="0 0 100 100" className="h-24 w-24" role="img" aria-label={`Readiness ${score} of 100`}>
@@ -62,7 +63,7 @@ export default function Studio() {
   const dl = (name: string, body: string, type: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); };
   const copyRich = async (md: string) => { const html = toHtml(md); try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([toPlainText(md)], { type: "text/plain" }) })]); } catch { await navigator.clipboard.writeText(toPlainText(md)); } };
 
-  <main className="mx-auto min-h-screen max-w-7xl space-y-4 bg-gradient-to-br from-violet-100 via-pink-50 to-amber-100 p-4">
+  return <main className="mx-auto max-w-7xl space-y-4 p-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-xl font-semibold">BriefReady <span className="text-sm font-normal text-gray-500">Studio</span></h1>
       <div className="flex items-center gap-2 text-sm">
@@ -75,23 +76,18 @@ export default function Studio() {
     <p className="text-sm text-gray-600">{PRIVACY_COPY[mode].note}</p>
     {st.error && <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-800">{st.error}</p>}
 
-    <section className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+    <section className="rounded-xl border bg-white p-4 shadow-sm">
       <label htmlFor="src" className="mb-1 block text-sm font-medium">Client message</label>
       <textarea id="src" className="h-28 w-full rounded border p-2 text-sm" placeholder="Paste an email, WhatsApp thread or short description" value={source} onChange={(e) => st.setSource(e.target.value)} />
       <div className="mt-2 flex gap-2">
-        <button disabled={!source.trim() || busy} onClick={() => analyze()} className="flex items-center gap-1 rounded bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-1.5 text-sm text-white disabled:opacity-40"><Play size={14} />{busy ? "Analyzing" : "Analyze Brief"}</button>
+        <button disabled={!source.trim() || busy} onClick={() => analyze()} className="flex items-center gap-1 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"><Play size={14} />{busy ? "Analyzing" : "Analyze Brief"}</button>
         <button onClick={() => { st.setSource(""); st.setResult(null); }} className="rounded border px-3 py-1.5 text-sm">Clear</button>
       </div>
     </section>
 
     {result && score && <>
-      <section className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
-        <label htmlFor="reply" className="mb-1 block text-sm font-medium">Add client reply</label>
-        <textarea id="reply" className="h-20 w-full rounded border p-2 text-sm" placeholder="Paste the client's answer here" value={reply} onChange={(e) => setReply(e.target.value)} />
-        <button disabled={!reply.trim() || busy} onClick={addReply} className="mt-2 rounded bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-1.5 text-sm text-white disabled:opacity-40">{busy ? "Analyzing" : "Add reply and re-analyze"}</button>
-      </section>
       <section className="grid gap-4 md:grid-cols-[auto_1fr]">
-        <div className="flex items-center gap-4 rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+        <div className="flex items-center gap-4 rounded-xl border bg-white p-4 shadow-sm">
           <Gauge score={score.score} />
           <div className="text-sm"><div className="font-medium">Scope readiness</div>
             <div><span className="text-green-700">{score.counts.CONFIRMED} confirmed</span> · <span className="text-amber-700">{score.counts.UNCLEAR} unclear</span> · <span className="text-red-700">{score.counts.MISSING} missing</span></div>
@@ -103,20 +99,20 @@ export default function Studio() {
           {score.blockingIssues.length > 0 && <div className="mt-2 text-red-700">Blocking: {score.blockingIssues.map((b) => `${b.dimension.replace("_", " ")} (${b.status.toLowerCase()})`).join(", ")}</div>}
         </div>
       </section>
-      <section className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+      <section className="rounded-xl border bg-white p-4 shadow-sm">
         <label htmlFor="reply" className="mb-1 block text-sm font-medium">Add client reply</label>
         <textarea id="reply" className="h-20 w-full rounded border p-2 text-sm" placeholder="Paste the client's answer here" value={reply} onChange={(e) => setReply(e.target.value)} />
-        <button disabled={!reply.trim() || busy} onClick={addReply} className="mt-2 rounded bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-1.5 text-sm text-white disabled:opacity-40">{busy ? "Analyzing" : "Add reply and re-analyze"}</button>
+        <button disabled={!reply.trim() || busy} onClick={addReply} className="mt-2 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40">{busy ? "Analyzing" : "Add reply and re-analyze"}</button>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+        <div className="rounded-xl border bg-white p-4 shadow-sm">
           <h2 className="mb-2 text-sm font-medium">Source evidence <span className="text-xs text-gray-500">(locked)</span></h2>
           <p className="whitespace-pre-wrap text-sm leading-relaxed" data-testid="source">
             {spans.map((s, i) => s.reqs.length ? <mark id={`ev-${s.reqs[0].id}`} key={i} className={`ev ${s.reqs[0].status} ${s.reqs.some((r) => r.id === selectedId) ? "sel" : ""}`} onClick={() => st.select(s.reqs[0].id)}>{s.text}</mark> : <span key={i}>{s.text}</span>)}</p>
           {selectedId && <div className="mt-3 rounded bg-gray-50 p-2 text-sm">{result.requirements.filter((r) => { const sel = result.requirements.find((x) => x.id === selectedId)!; return r.startIndex === sel.startIndex && r.endIndex === sel.endIndex && r.status !== "MISSING"; }).map((r) => <div key={r.id}><span className={`mr-2 rounded px-1.5 text-xs ${BADGE[r.status]}`}>{r.status}</span>{r.briefStatement}</div>)}</div>}
         </div>
-        <div className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+        <div className="rounded-xl border bg-white p-4 shadow-sm">
           <h2 className="mb-2 text-sm font-medium">Requirements</h2>
           <ul className="space-y-1 text-sm">{result.requirements.map((r) => <li key={r.id}>
             <button className={`w-full rounded border p-2 text-left ${selectedId === r.id ? "border-slate-900" : "border-transparent hover:bg-gray-50"}`} onClick={() => { st.select(r.id); document.getElementById(`ev-${r.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>
@@ -127,14 +123,14 @@ export default function Studio() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+        <div className="rounded-xl border bg-white p-4 shadow-sm">
           <h2 className="mb-2 text-sm font-medium">Statement of work (editable)</h2>
           <textarea aria-label="Brief" className="h-72 w-full rounded border p-2 font-mono text-xs" value={result.editableBriefMarkdown} onChange={(e) => st.setBrief(e.target.value)} />
           <h3 className="mt-3 text-sm font-medium">Deliverables checklist</h3>
           <ul className="text-sm">{result.deliverablesChecklist.map((c) => <li key={c.id}><label><input type="checkbox" defaultChecked={c.done} /> {c.label}</label></li>)}</ul>
         </div>
         <div className="space-y-4">
-          <div className="rounded-xl border-2 border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-md">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
             <h2 className="mb-2 text-sm font-medium">Questions for the client</h2>
             <ul className="space-y-2 text-sm">{result.prioritizedQuestions.map((q) => <li key={q.id}>
   <label className="flex gap-2"><input type="checkbox" checked={!off.has(q.id)} onChange={() => setOff((o) => { const n = new Set(o); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })} />
