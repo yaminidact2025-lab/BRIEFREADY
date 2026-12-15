@@ -22,19 +22,29 @@ function Gauge({ score }: { score: number }) {
 export default function Studio() {
   const st = useBrief(); const { result, source, mode, selectedId } = st;
   const [busy, setBusy] = useState(false); const [style, setStyle] = useState<"email" | "slack">("email");
+  const [reply, setReply] = useState("");
+
+  function addReply() {
+    const text = reply.trim();
+    if (!text || busy) return;
+    const combined = `${source.trimEnd()}\n\nClient reply: ${text}`;
+    st.setSource(combined);
+    setReply("");
+    analyze(combined);
+  }
   const [off, setOff] = useState<Set<string>>(new Set()); const [exportDoc, setExportDoc] = useState<Doc>("brief");
   const score = useMemo(() => (result ? computeReadiness(result.requirements) : null), [result]);
 
-  async function analyze() {
+  async function analyze(text: string = source) {
     st.setError(null); setBusy(true);
     try {
       let reqs;
       if (mode === "hosted") {
-        const res = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source }) });
+        const res = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: text }) });
         const j = await res.json(); if (!res.ok) throw new Error(j.error);
-        reqs = parseAiRequirements(JSON.stringify(j)) ; // Zod re-validation on the client; quotes re-verified in audit()
+        reqs = parseAiRequirements(JSON.stringify(j));
       }
-      st.setResult(audit(source, reqs)); await st.saveDraft();
+      st.setResult(audit(text, reqs)); await st.saveDraft();
     } catch (e) { st.setError(`${(e as Error).message}. Switched nothing — your source is unchanged. Try offline mode.`); }
     setBusy(false);
   }
@@ -70,7 +80,7 @@ export default function Studio() {
       <label htmlFor="src" className="mb-1 block text-sm font-medium">Client message</label>
       <textarea id="src" className="h-28 w-full rounded border p-2 text-sm" placeholder="Paste an email, WhatsApp thread or short description" value={source} onChange={(e) => st.setSource(e.target.value)} />
       <div className="mt-2 flex gap-2">
-        <button disabled={!source.trim() || busy} onClick={analyze} className="flex items-center gap-1 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"><Play size={14} />{busy ? "Analyzing" : "Analyze Brief"}</button>
+        <button disabled={!source.trim() || busy} onClick={() => analyze()} className="flex items-center gap-1 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"><Play size={14} />{busy ? "Analyzing" : "Analyze Brief"}</button>
         <button onClick={() => { st.setSource(""); st.setResult(null); }} className="rounded border px-3 py-1.5 text-sm">Clear</button>
       </div>
     </section>
@@ -88,6 +98,11 @@ export default function Studio() {
           <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-5">{Object.entries(score.dimensions).map(([k, v]) => <div key={k}><div className="text-gray-500">{k.replace("_", " ")}</div><div className="font-semibold">{v}</div></div>)}</div>
           {score.blockingIssues.length > 0 && <div className="mt-2 text-red-700">Blocking: {score.blockingIssues.map((b) => `${b.dimension.replace("_", " ")} (${b.status.toLowerCase()})`).join(", ")}</div>}
         </div>
+      </section>
+      <section className="rounded-xl border bg-white p-4 shadow-sm">
+        <label htmlFor="reply" className="mb-1 block text-sm font-medium">Add client reply</label>
+        <textarea id="reply" className="h-20 w-full rounded border p-2 text-sm" placeholder="Paste the client's answer here" value={reply} onChange={(e) => setReply(e.target.value)} />
+        <button disabled={!reply.trim() || busy} onClick={addReply} className="mt-2 rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40">{busy ? "Analyzing" : "Add reply and re-analyze"}</button>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
@@ -117,13 +132,12 @@ export default function Studio() {
         <div className="space-y-4">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
             <h2 className="mb-2 text-sm font-medium">Questions for the client</h2>
-            <ul className="space-y-2 text-sm">{result.prioritizedQuestions.map((q) => <li key={q.id}><label className="flex gap-2"><input type="checkbox" checked={!off.has(q.id)} onChange={() => setOff((o) => { const n = new Set(o); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })} />
-              <span><b>{q.priority}</b> {q.question}<span className="block text-xs text-gray-500">{q.reason}</span></span></label></li>)}</ul>
-            <div className="mt-2 flex items-center gap-2 text-sm"><select aria-label="Message style" value={style} onChange={(e) => setStyle(e.target.value as "email" | "slack")} className="rounded border px-2 py-1"><option value="email">Email</option><option value="slack">Slack</option></select>
-              <button className="flex items-center gap-1 rounded border px-2 py-1" onClick={() => navigator.clipboard.writeText(message)}><Copy size={14} />Copy message</button></div>
-            <pre className="mt-2 whitespace-pre-wrap rounded bg-gray-50 p-2 text-xs">{message}</pre>
-          </div>
-          <div className="rounded-xl border bg-white p-4 text-sm shadow-sm">
+            <ul className="space-y-2 text-sm">{result.prioritizedQuestions.map((q) => <li key={q.id}>
+  <label className="flex gap-2"><input type="checkbox" checked={!off.has(q.id)} onChange={() => setOff((o) => { const n = new Set(o); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })} />
+    <span><b>{q.priority}</b> {q.question}<span className="block text-xs text-gray-500">{q.reason}</span></span></label>
+  <button className="ml-6 mt-1 flex items-center gap-1 text-xs text-slate-700 underline" onClick={() => navigator.clipboard.writeText(q.question)}><Copy size={12} />Copy question</button>
+</li>)}</ul>
+              
             <h2 className="mb-2 font-medium">Export</h2>
             <select aria-label="Export document" value={exportDoc} onChange={(e) => setExportDoc(e.target.value as Doc)} className="mb-2 rounded border px-2 py-1"><option value="brief">Project brief</option><option value="questions">Questions</option><option value="checklist">Checklist</option><option value="readiness">Readiness report</option></select>
             <div className="flex flex-wrap gap-2">
